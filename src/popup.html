@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>净窗 · 弹窗广告清理助手</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main class="app">
+    <header class="hero">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <rect x="3.5" y="5.5" width="25" height="21" rx="6" fill="#fff"/>
+            <circle cx="8.6" cy="10.4" r="1.15" fill="#0f766e"/>
+            <circle cx="12.4" cy="10.4" r="1.15" fill="#0f766e" opacity=".65"/>
+            <circle cx="16.2" cy="10.4" r="1.15" fill="#0f766e" opacity=".4"/>
+            <path d="M10.4 18.2l3 3 6.4-6.8" stroke="#0f766e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <h1>净窗</h1>
+          <p>弹窗广告清理助手</p>
+        </div>
+      </div>
+      <button id="enabled" class="switch" type="button" role="switch" aria-checked="true" aria-label="总开关：开启或暂停防护">
+        <span class="knob"></span>
+      </button>
+    </header>
+
+    <div class="status-row" aria-live="polite">
+      <span id="statusDot" class="dot on"></span>
+      <span id="statusText">防护已开启</span>
+      <span class="spacer"></span>
+      <span class="local-note">本地处理</span>
+    </div>
+
+    <section id="siteCard" class="card site-card" aria-label="当前网站设置">
+      <div class="site-head">
+        <span class="eyebrow">当前网站</span>
+        <span id="siteBadge" class="site-badge">受保护</span>
+      </div>
+      <div class="site-main">
+        <div id="siteHost" class="host">—</div>
+        <button id="whitelistBtn" class="btn small ghost" type="button">暂停本站防护</button>
+      </div>
+      <p id="siteHint" class="hint">正在读取当前页面…</p>
+    </section>
+
+    <section class="card features" aria-label="功能开关">
+      <div class="feature">
+        <div class="feature-icon teal" aria-hidden="true">
+          <svg viewBox="0 0 20 20" fill="none">
+            <rect x="2.5" y="3.5" width="15" height="13" rx="3" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M2.5 7.5h15" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M7 11l6 4m0-4l-6 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="feature-copy">
+          <div class="feature-title">自动关闭弹窗与遮罩</div>
+          <div class="feature-desc">识别广告浮层，自动点击关闭按钮。</div>
+        </div>
+        <button id="overlays" class="switch small" type="button" role="switch" aria-checked="true" aria-label="自动关闭弹窗与遮罩">
+          <span class="knob"></span>
+        </button>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="feature">
+        <div class="feature-icon blue" aria-hidden="true">
+          <svg viewBox="0 0 20 20" fill="none">
+            <path d="M11 3.5h5.5V9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M16.5 3.5L9 11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M8 5H5.5a2 2 0 00-2 2v7.5a2 2 0 002 2H13a2 2 0 002-2V12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="feature-copy">
+          <div class="feature-title">拦截脚本新窗口</div>
+          <div class="feature-desc">拦截广告脚本新窗口；登录授权默认放行。</div>
+        </div>
+        <button id="windowOpen" class="switch small" type="button" role="switch" aria-checked="true" aria-label="拦截脚本新窗口">
+          <span class="knob"></span>
+        </button>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="feature">
+        <div class="feature-icon amber" aria-hidden="true">
+          <svg viewBox="0 0 20 20" fill="none">
+            <path d="M11.2 2.5L4.8 11h4.1l-.9 6.5L15.2 9h-4.3l.3-6.5z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="feature-copy">
+          <div class="feature-title">强力模式</div>
+          <div class="feature-desc">普通全屏弹窗也关闭，可能误伤登录/公告。</div>
+        </div>
+        <button id="aggressive" class="switch small" type="button" role="switch" aria-checked="false" aria-label="强力模式">
+          <span class="knob"></span>
+        </button>
+      </div>
+    </section>
+
+    <section class="stats" aria-label="今日统计">
+      <div class="stat">
+        <span id="statOverlays" class="num">0</span>
+        <span class="stat-label">弹窗 / 遮罩</span>
+      </div>
+      <div class="stat">
+        <span id="statPopups" class="num">0</span>
+        <span class="stat-label">新窗口拦截</span>
+      </div>
+      <div class="stat">
+        <span id="statTotal" class="num">0</span>
+        <span class="stat-label">今日合计</span>
+      </div>
+    </section>
+
+    <div class="actions">
+      <button id="rescan" class="btn primary" type="button">立即扫描当前页</button>
+    </div>
+
+    <footer>
+      <span>仅在本机处理 · 不上传数据</span>
+      <span id="version">v1.0.0</span>
+    </footer>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="popup.js"></script>
+</body>
+</html>

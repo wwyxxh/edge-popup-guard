@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>净窗 · 弹窗广告清理测试台</title>
+  <style>
+    :root {
+      --bg: #f2f6fb;
+      --card: #ffffff;
+      --text: #0f1e36;
+      --muted: #64748b;
+      --line: #e3eaf4;
+      --accent: #0f766e;
+      --accent-2: #0284c7;
+      --soft: #eef3fa;
+      --shadow: 0 20px 50px rgba(15, 30, 54, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--text);
+      background:
+        radial-gradient(80% 50% at 100% 0%, rgba(45, 212, 191, 0.2), transparent 60%),
+        radial-gradient(70% 50% at 0% 100%, rgba(96, 165, 250, 0.18), transparent 55%),
+        var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+    }
+
+    .page {
+      width: min(860px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 40px 0 56px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 26px;
+    }
+
+    .mark {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      color: #fff;
+      background: linear-gradient(145deg, #0f766e, #0284c7);
+      font-size: 19px;
+      font-weight: 800;
+      box-shadow: 0 8px 20px rgba(15, 118, 110, 0.25);
+    }
+
+    .topbar strong {
+      display: block;
+      font-size: 16px;
+      letter-spacing: 0.04em;
+    }
+
+    .topbar span {
+      display: block;
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .panel {
+      padding: 26px;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: var(--card);
+      box-shadow: var(--shadow);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(24px, 4vw, 34px);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+
+    .lead {
+      max-width: 680px;
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.75;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 12px;
+      padding: 11px 16px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, filter 0.18s ease, background 0.18s ease;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      color: #fff;
+      background: linear-gradient(135deg, #0f766e, #0369a1);
+      box-shadow: 0 8px 18px rgba(15, 118, 110, 0.22);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.05);
+    }
+
+    .btn-secondary {
+      color: var(--text);
+      background: var(--soft);
+      border: 1px solid var(--line);
+    }
+
+    .btn-secondary:hover {
+      background: #e7eef8;
+    }
+
+    .results {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .result-card {
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #fbfdff;
+    }
+
+    .result-card span {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 650;
+      letter-spacing: 0.05em;
+    }
+
+    .result-card strong {
+      display: block;
+      margin-top: 5px;
+      font-size: 13px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .step {
+      padding: 14px;
+      border-radius: 16px;
+      background: var(--soft);
+    }
+
+    .step b {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      color: #fff;
+      background: var(--accent);
+      font-size: 12px;
+    }
+
+    .step p {
+      margin: 9px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.65;
+    }
+
+    .log-panel {
+      margin-top: 18px;
+      padding: 20px 24px;
+    }
+
+    .log-panel h2 {
+      margin: 0 0 10px;
+      font-size: 14px;
+    }
+
+    #log {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 220px;
+      margin: 0;
+      padding: 0;
+      overflow: auto;
+      list-style: none;
+    }
+
+    #log li {
+      padding: 9px 12px;
+      border-radius: 10px;
+      color: var(--muted);
+      background: var(--soft);
+      font-size: 12px;
+      line-height: 1.55;
+      font-variant-numeric: tabular-nums;
+    }
+
+    #log li:first-child {
+      color: var(--text);
+      background: #e2f5f2;
+    }
+
+    /* --- 测试用广告弹窗 1：可通过关闭按钮关闭 --- */
+    .ad-popup-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 99990;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: rgba(4, 15, 30, 0.72);
+      backdrop-filter: blur(5px);
+    }
+
+    .ad-card {
+      position: relative;
+      width: min(420px, 100%);
+      padding: 28px;
+      overflow: hidden;
+      border-radius: 24px;
+      background: linear-gradient(160deg, #ffffff, #eefcf9);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.35);
+      text-align: center;
+    }
+
+    .ad-badge {
+      display: inline-block;
+      padding: 4px 9px;
+      border-radius: 999px;
+      color: #92400e;
+      background: #fef3c7;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+    }
+
+    .ad-card h2 {
+      margin: 16px 0 0;
+      font-size: 25px;
+      letter-spacing: -0.02em;
+    }
+
+    .ad-card p {
+      margin: 10px 0 0;
+      color: #64748b;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .ad-art {
+      display: grid;
+      place-items: center;
+      width: 108px;
+      height: 108px;
+      margin: 18px auto 0;
+      border-radius: 32px;
+      color: #fff;
+      background: linear-gradient(145deg, #f59e0b, #ef4444);
+      font-size: 44px;
+      box-shadow: 0 15px 30px rgba(239, 68, 68, 0.25);
+    }
+
+    .ad-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      display: grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      border-radius: 50%;
+      color: #334155;
+      background: rgba(255, 255, 255, 0.86);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+      font-size: 24px;
+      line-height: 1;
+    }
+
+    .ad-close:hover {
+      background: #fff;
+    }
+
+    .ad-cta {
+      width: 100%;
+      margin-top: 20px;
+      color: #fff;
+      background: linear-gradient(135deg, #f59e0b, #ef4444);
+    }
+
+    /* --- 测试用广告弹窗 2：无关闭按钮的全屏遮罩 --- */
+    .popup-ad.ad-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 99995;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background:
+        radial-gradient(80% 60% at 20% 20%, rgba(168, 85, 247, 0.72), transparent 65%),
+        rgba(6, 12, 26, 0.92);
+    }
+
+    .no-dismiss-card {
+      width: min(480px, 100%);
+      padding: 36px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 26px;
+      color: #fff;
+      background: rgba(15, 23, 42, 0.82);
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.45);
+      text-align: center;
+    }
+
+    .no-dismiss-card .ad-badge {
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.18);
+    }
+
+    .no-dismiss-card h2 {
+      margin: 16px 0 0;
+      font-size: 26px;
+    }
+
+    .no-dismiss-card p {
+      margin: 12px 0 0;
+      color: #cbd5e1;
+      font-size: 13px;
+      line-height: 1.75;
+    }
+
+    .manual-remove {
+      margin-top: 22px;
+      color: #0f172a;
+      background: #f8fafc;
+    }
+
+    @media (max-width: 640px) {
+      .panel {
+        padding: 20px;
+      }
+
+      .results,
+      .steps {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <div class="mark" aria-hidden="true">净</div>
+      <div>
+        <strong>净窗 · 弹窗广告清理助手</strong>
+        <span>本地测试台，不包含真实广告</span>
+      </div>
+    </header>
+
+    <section class="panel">
+      <h1>弹窗广告清理测试台</h1>
+      <p class="lead">
+        页面载入约 1.2 秒后会自动出现一个带关闭按钮的广告遮罩。安装并启用「净窗」后，它应当被自动关闭。
+        你也可以点击下面的按钮，测试无关闭按钮的广告遮罩和脚本新窗口拦截。
+      </p>
+
+      <div class="actions">
+        <button id="btn-auto" class="btn-primary" type="button">重新触发自动弹窗</button>
+        <button id="btn-no-close" class="btn-secondary" type="button">显示无按钮的全屏广告</button>
+        <button id="btn-open-ad" class="btn-secondary" type="button">模拟脚本弹出广告窗口</button>
+      </div>
+
+      <div class="results">
+        <div class="result-card">
+          <span>自动弹窗状态</span>
+          <strong id="overlay-result">页面载入后 1.2 秒出现</strong>
+        </div>
+        <div class="result-card">
+          <span>window.open 返回</span>
+          <strong id="open-result">尚未测试</strong>
+        </div>
+      </div>
+
+      <div class="steps">
+        <div class="step">
+          <b>1</b>
+          <p>带关闭按钮的广告遮罩：扩展会自动点击关闭按钮，日志会记录“自动点击”。</p>
+        </div>
+        <div class="step">
+          <b>2</b>
+          <p>无按钮的全屏广告：识别为广告浮层后直接隐藏，并用弹窗提示已处理。</p>
+        </div>
+        <div class="step">
+          <b>3</b>
+          <p>脚本新窗口：默认应返回 null 并被拦截；在扩展里“暂停本站防护”后可以打开。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel log-panel" aria-label="事件记录">
+      <h2>事件记录</h2>
+      <ul id="log"></ul>
+    </section>
+  </main>
+
+  <!-- 测试用弹窗 1：有明确的关闭按钮 -->
+  <div id="auto-overlay" class="ad-popup-overlay" role="dialog" aria-modal="true" aria-label="测试广告弹窗" hidden>
+    <div class="ad-card">
+      <span class="ad-badge">广告</span>
+      <button id="auto-close" class="ad-close" type="button" aria-label="关闭广告" title="关闭广告">
+        <span aria-hidden="true">×</span>
+      </button>
+      <div class="ad-art" aria-hidden="true">🎁</div>
+      <h2>限时福利</h2>
+      <p>这是一个用于测试的弹窗广告遮罩，点击右上角的 × 可以手动关闭。</p>
+      <button class="ad-cta" type="button">立即领取</button>
+    </div>
+  </div>
+
+  <!-- 测试用弹窗 2：没有关闭按钮，靠强广告特征触发隐藏 -->
+  <div id="no-dismiss-overlay" class="popup-ad ad-overlay" role="dialog" aria-modal="true" aria-label="无关闭按钮的测试广告" hidden>
+    <div class="no-dismiss-card">
+      <span class="ad-badge">全屏广告</span>
+      <h2>没有关闭按钮的广告遮罩</h2>
+      <p>扩展识别到广告特征后会直接隐藏整个遮罩。如果扩展没有启用，可以用下面的测试按钮手动移除。</p>
+      <button id="remove-this-ad" class="manual-remove" type="button">强制移除（测试用）</button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const logEl = document.getElementById('log');
+      const autoOverlay = document.getElementById('auto-overlay');
+      const noDismissOverlay = document.getElementById('no-dismiss-overlay');
+      const overlayResult = document.getElementById('overlay-result');
+      const openResult = document.getElementById('open-result');
+
+      function log(message) {
+        const li = document.createElement('li');
+        const now = new Date();
+        const time = [now.getHours(), now.getMinutes(), now.getSeconds()]
+          .map((part) => String(part).padStart(2, '0'))
+          .join(':');
+        li.textContent = `${time}  ${message}`;
+        logEl.prepend(li);
+        while (logEl.children.length > 12) {
+          logEl.lastElementChild.remove();
+        }
+      }
+
+      function showAutoOverlay(reason) {
+        autoOverlay.hidden = false;
+        overlayResult.textContent = '广告已显示，等待处理';
+        log(`自动弹窗已显示（${reason}）`);
+      }
+
+      function showNoDismissOverlay() {
+        noDismissOverlay.hidden = false;
+        log('无关闭按钮的全屏广告已显示，等待扩展隐藏');
+      }
+
+      function alternateOrigin() {
+        const host = location.hostname;
+        const port = location.port ? `:${location.port}` : '';
+        if (host === '127.0.0.2') return `${location.protocol}//127.0.0.1${port}`;
+        if (host === '127.0.0.1' || host === 'localhost') {
+          return `${location.protocol}//127.0.0.2${port}`;
+        }
+        return 'https://example.com';
+      }
+
+      document.getElementById('auto-close').addEventListener('click', (event) => {
+        autoOverlay.hidden = true;
+        overlayResult.textContent = '广告已关闭';
+        if (event.isTrusted === false) {
+          log('扩展自动点击了关闭按钮，自动弹窗已关闭');
+        } else {
+          log('你手动点击了关闭按钮，自动弹窗已关闭');
+        }
+      });
+
+      document.getElementById('btn-auto').addEventListener('click', () => {
+        showAutoOverlay('手动重新触发');
+      });
+
+      document.getElementById('btn-no-close').addEventListener('click', showNoDismissOverlay);
+
+      document.getElementById('remove-this-ad').addEventListener('click', () => {
+        noDismissOverlay.hidden = true;
+        log('你手动移除了无关闭按钮的广告遮罩');
+      });
+
+      document.getElementById('btn-open-ad').addEventListener('click', () => {
+        const url = `${alternateOrigin()}/popup-demo.html?from=popup`;
+        let opened = null;
+        try {
+          opened = window.open(url, '_blank');
+        } catch (error) {
+          log(`window.open 抛出错误：${error && error.message ? error.message : error}`);
+        }
+
+        if (opened) {
+          openResult.textContent = '已打开新窗口（未被拦截）';
+          log(`window.open 成功打开了新窗口：${url}`);
+        } else {
+          openResult.textContent = 'null（已被拦截）';
+          log('window.open 被拦截，返回 null');
+        }
+      });
+
+      log('测试页已就绪，等待自动弹窗出现');
+      window.setTimeout(() => showAutoOverlay('页面载入 1.2 秒后'), 1200);
+    })();
+  </script>
+</body>
+</html>

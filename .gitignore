@@ -1,0 +1,15 @@
+# Edge/Chromium generated when loading an unpacked extension
+_metadata/
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Test fallback screenshot
+tests/popup-fallback.png
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
